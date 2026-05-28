@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.ssyx.activity.mapper.ActivityInfoMapper">
+    <select id="findSkuInfoByKeyword" resultType="java.lang.Long">
+        select sku.sku_id
+        from activity_info info
+        inner join activity_sku sku
+        on info.id=sku.activity_id
+        <where>
+            <if test="list!=null">
+                sku.sku_id in
+                <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            AND now() between info.start_time and info.end_time
+            AND sku.is_deleted=0
+        </where>
+    </select>
+    <resultMap id="ActivityRuleMap" type="com.atguigu.ssyx.common.model.activity.ActivityRule"
+               autoMapping="true"></resultMap>
+<resultMap id="ActivitySkuMap" type="com.atguigu.ssyx.common.model.activity.ActivitySku" autoMapping="true">
+</resultMap>
+    <select id="findActivityRule" resultMap="ActivityRuleMap">
+        select info.activity_type as activityType,
+               rule.id,rule.activity_id,rule.condition_amount,rule.condition_num,rule.benefit_amount,rule.benefit_discount
+        from activity_info info
+                 inner join activity_sku sku on info.id = sku.activity_id
+                 inner join activity_rule rule on rule.activity_id = info.id
+        where sku.sku_id=#{skuId}
+        and now()between info.start_time and info.end_time
+order by rule.condition_amount desc
+    </select>
+    <select id="findActivitySku" resultMap="ActivitySkuMap">
+        select
+        info.id as activityId,
+        sku.sku_id as skuId
+        from activity_info info
+        inner join activity_sku sku on info.id = sku.activity_id
+        <where>
+            and sku.sku_id in
+            <foreach collection="skuIdList" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+            and now() between info.start_time and info.end_time
+        </where>
+    </select>
+</mapper>
